@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Time-Zone Policy Simulator · India Solar Noon Drift</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Interactive 4-Policy Time-Zone &amp; Lighting Simulator</div>
+      <h1>Test IST vs. +6:00 vs. Two-Zone Split across the year</h1>
+      <p class="lede">Select any city and time-zone policy, then scrub day-of-year and wake time to compare sunrise alignment and annual household lighting electricity.</p>
+    </section>
+
+    <div class="controls">
+      <label class="ctl">City
+        <select id="sel-city"></select>
+      </label>
+      <label class="ctl">Time-zone policy
+        <select id="sel-pol"></select>
+      </label>
+      <label class="ctl">Day of year (1=Jan 1, 172=Jun 21): <b id="lbl-doy"></b>
+        <input id="rng-doy" type="range" min="1" max="365" step="5" value="172">
+      </label>
+      <label class="ctl">Wake hour (local clock): <b id="lbl-wake"></b>
+        <input id="rng-wake" type="range" min="4.5" max="8.5" step="0.5" value="6.5">
+      </label>
+      <label class="ctl">Evening lighting load (W/hh): <b id="lbl-w"></b>
+        <input id="rng-w" type="range" min="0" max="500" step="20" value="180">
+      </label>
+    </div>
+
+    <div class="kpis" id="calc-kpis"></div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>24-hour clock alignment (selected city vs. policy)</h2>
+        <span class="note">Shaded ochre = daylight · Vertical markers = wake time &amp; 22:00 bedtime</span>
+      </div>
+      <div id="chart-align"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Annual household lighting electricity across all 4 policies (kWh/yr)</h2>
+        <span class="note">Summed across full 365-day solar declination cycle</span>
+      </div>
+      <div id="chart-pol"></div>
+    </div>
+
+    <div class="callout" id="pol-note"></div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { COL, fmt, renderChrome, svg, text, scale, hBars, clear } from './js/kit.js';
+    import { evaluateCityDay } from './js/model.js';
+
+    renderChrome({
+      brandMain: 'Solar Noon Drift',
+      brandSub: 'ANS',
+      repo: 'https://github.com/sanh2o/india-solar-noon-timezone-audit',
+      tabs: [['home', 'index.html', 'Cities'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'calc',
+      footerHtml: '<span>Data: Astronomical solar geometry + IMD 2015–2024 grids</span><span><a href="methods.html">Methods &amp; sources</a></span>',
+    });
+
+    const data = await (await fetch('./data/cities.json')).json();
+    const selCity = document.getElementById('sel-city');
+    data.cities.forEach((c) => {
+      const o = document.createElement('option');
+      o.value = c.id;
+      o.textContent = `${c.name} (${c.lon.toFixed(1)}°E)`;
+      selCity.appendChild(o);
+    });
+    const selPol = document.getElementById('sel-pol');
+    data.policies.forEach((p) => {
+      const o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = p.label;
+      selPol.appendChild(o);
+    });
+    const rDoy = document.getElementById('rng-doy');
+    const rWake = document.getElementById('rng-wake');
+    const rW = document.getElementById('rng-w');
+
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('city') && data.cities.some((c) => c.id === qs.get('city'))) selCity.value = qs.get('city');
+    else selCity.value = 'dibrugarh';
+
+    const fmtHM = (h) => {
+      const m = Math.round(((h % 24) + 24) % 24 * 60);
+      return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    };
+
+    function render() {
+      const c = data.cities.find((x) => x.id === selCity.value) || data.cities[0];
+      const pol = data.policies.find((p) => p.id === selPol.value) || data.policies[0];
+      const params = { policyId: pol.id, dayOfYear: +rDoy.value, wakeHr: +rWake.value, loadWatts: +rW.value };
+      document.getElementById('lbl-doy').textContent = `Day ${params.dayOfYear}`;
+      document.getElementById('lbl-wake').textContent = fmtHM(params.wakeHr);
+      document.getElementById('lbl-w').textContent = `${params.loadWatts} W`;
+      history.replaceState(null, '', `?${new URLSearchParams({ city: c.id, pol: pol.id, doy: params.dayOfYear }).toString()}`);
+
+      const e = evaluateCityDay(c, params);
+      document.getElementById('calc-kpis').innerHTML = `
+        <div class="kpi"><span class="k">Sunrise / Sunset</span><b>${fmtHM(e.sunriseHr)} / ${fmtHM(e.sunsetHr)}</b><span class="s">UTC+${e.tzHr.toFixed(1)} · Daylight ${fmt.n(e.daylightHr, 1)} h</span></div>
+        <div class="kpi"><span class="k">Solar noon offset</span><b>${e.solarNoonOffsetMin >= 0 ? '+' : ''}${fmt.n(e.solarNoonOffsetMin, 0)} min</b><span class="s">Noon at ${fmtHM(e.solarNoonHr)}</span></div>
+        <div class="kpi"><span class="k">Pre-wake wasted light</span><b>${fmt.n(e.wastedPreWakeHr, 1)} h</b><span class="s">Evening dark: ${fmt.n(e.eveningDarkHr, 1)} h</span></div>
+        <div class="kpi"><span class="k">Annual lighting load</span><b>${fmt.n(e.annualKwhPerHh, 0)} kWh</b><span class="s">${fmt.rs(e.annualInrPerHh)}/hh/yr</span></div>
+      `;
+
+      // 24-hour bar
+      const ah = clear(document.getElementById('chart-align'));
+      const W = 680, H = 96, L = 24, R = 24;
+      const as = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, ah);
+      const sx = scale(0, 24, L, W - R);
+      svg('rect', { x: L, y: 20, width: W - L - R, height: 34, rx: 4, fill: '#2A343B' }, as);
+      svg('rect', { x: sx(Math.max(0, e.sunriseHr)), y: 20, width: Math.max(2, sx(Math.min(24, e.sunsetHr)) - sx(Math.max(0, e.sunriseHr))), height: 34, fill: COL.ochre }, as);
+      svg('line', { x1: sx(params.wakeHr), x2: sx(params.wakeHr), y1: 12, y2: 64, stroke: COL.teal, 'stroke-width': 2.5 }, as);
+      svg('line', { x1: sx(22), x2: sx(22), y1: 12, y2: 64, stroke: COL.terra, 'stroke-width': 2.5 }, as);
+      text(as, sx(params.wakeHr), 10, 'Wake', { 'text-anchor': 'middle', class: 'lbl', fill: COL.teal });
+      text(as, sx(22), 10, '22:00', { 'text-anchor': 'middle', class: 'lbl', fill: COL.terra });
+      [0, 4, 8, 12, 16, 20, 24].forEach((h) => text(as, sx(h), 80, `${h}h`, { 'text-anchor': 'middle', class: 'lbl' }));
+
+      hBars(clear(document.getElementById('chart-pol')), data.policies.map((p) => {
+        const res = evaluateCityDay(c, { ...params, policyId: p.id });
+        return [p.label.split(' (')[0], res.annualKwhPerHh, p.id === pol.id ? COL.terra : COL.teal];
+      }), { W: 640, left: 195, unit: (v) => `${fmt.n(v, 0)} kWh` });
+
+      document.getElementById('pol-note').innerHTML = `<b>${pol.label}:</b> ${pol.desc} For ${c.name} (${c.lon.toFixed(2)}°E, IMD mean ${c.imd_mean_c}°C), this sets UTC+${e.tzHr.toFixed(1)} with <b>${fmt.n(e.annualDarkHr, 0)} awake dark hours/yr</b>.`;
+    }
+
+    [selCity, selPol, rDoy, rWake, rW].forEach((el) => el.addEventListener('input', render));
+    render();
+  </script>
+</body>
+</html>

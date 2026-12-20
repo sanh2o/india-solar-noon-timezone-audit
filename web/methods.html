@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Methods &amp; Sources · India Solar Noon Drift</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Methodology &amp; Solar Geometry</div>
+      <h1>Exact declination, equation of time &amp; IMD context</h1>
+      <p class="lede">Computes sunrise, solar noon, and sunset across 12 longitudes from Dwarka to Dong, paired with local 2015–2024 IMD 1°×1° daily temperature records.</p>
+    </section>
+
+    <div class="panel">
+      <div class="panel-h"><h2>Equations</h2></div>
+      <ul>
+        <li><code>δ = 23.44° · sin(2π(N−81)/365)</code> (solar declination)</li>
+        <li><code>EoT = 9.87 sin(2B) − 7.53 cos(B) − 1.5 sin(B)</code> (minutes)</li>
+        <li><code>solarNoon = 12 + ((meridian − lon)·4 − EoT)/60</code></li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><h2>Reproduce locally</h2></div>
+      <pre><code>node --test tests/model.test.mjs
+node scripts/results.mjs
+python3 scripts/qa_domain.py</code></pre>
+      <p class="note">Parent project: <a href="https://github.com/sanh2o/ans">ANS</a> · License: MIT.</p>
+    </div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { renderChrome } from './js/kit.js';
+    renderChrome({
+      brandMain: 'Solar Noon Drift',
+      brandSub: 'ANS',
+      repo: 'https://github.com/sanh2o/india-solar-noon-timezone-audit',
+      tabs: [['home', 'index.html', 'Cities'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'meth',
+      footerHtml: '<span>Solar geometry + IMD 2015–2024</span><span>MIT License</span>',
+    });
+  </script>
+</body>
+</html>

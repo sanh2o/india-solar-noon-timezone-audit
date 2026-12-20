@@ -1,0 +1,149 @@
+{
+  "cities": [
+    {
+      "hh_m": 1.0,
+      "id": "dwarka",
+      "imd_days": 3652,
+      "imd_mean_c": 27.4,
+      "lat": 22.24,
+      "lon": 68.97,
+      "name": "Dwarka",
+      "state": "Gujarat"
+    },
+    {
+      "hh_m": 2.4,
+      "id": "ahmedabad",
+      "imd_days": 3653,
+      "imd_mean_c": 26.4,
+      "lat": 23.02,
+      "lon": 72.57,
+      "name": "Ahmedabad",
+      "state": "Gujarat"
+    },
+    {
+      "hh_m": 5.5,
+      "id": "mumbai",
+      "imd_days": 3653,
+      "imd_mean_c": 26.9,
+      "lat": 19.08,
+      "lon": 72.88,
+      "name": "Mumbai",
+      "state": "Maharashtra"
+    },
+    {
+      "hh_m": 3.4,
+      "id": "bengaluru",
+      "imd_days": 3653,
+      "imd_mean_c": 25.9,
+      "lat": 12.97,
+      "lon": 77.59,
+      "name": "Bengaluru",
+      "state": "Karnataka"
+    },
+    {
+      "hh_m": 6.2,
+      "id": "delhi",
+      "imd_days": 3653,
+      "imd_mean_c": 25.2,
+      "lat": 28.61,
+      "lon": 77.21,
+      "name": "New Delhi",
+      "state": "Delhi NCR"
+    },
+    {
+      "hh_m": 2.8,
+      "id": "chennai",
+      "imd_days": 3653,
+      "imd_mean_c": 29.3,
+      "lat": 13.08,
+      "lon": 80.27,
+      "name": "Chennai",
+      "state": "Tamil Nadu"
+    },
+    {
+      "hh_m": 1.2,
+      "id": "prayagraj",
+      "imd_days": 3653,
+      "imd_mean_c": 25.7,
+      "lat": 25.44,
+      "lon": 82.5,
+      "name": "Prayagraj (IST Meridian)",
+      "state": "Uttar Pradesh"
+    },
+    {
+      "hh_m": 3.7,
+      "id": "kolkata",
+      "imd_days": 3653,
+      "imd_mean_c": 26.9,
+      "lat": 22.57,
+      "lon": 88.36,
+      "name": "Kolkata",
+      "state": "West Bengal"
+    },
+    {
+      "hh_m": 0.6,
+      "id": "guwahati",
+      "imd_days": 3653,
+      "imd_mean_c": 23.5,
+      "lat": 26.14,
+      "lon": 91.74,
+      "name": "Guwahati",
+      "state": "Assam"
+    },
+    {
+      "hh_m": 0.3,
+      "id": "shillong",
+      "imd_days": 3653,
+      "imd_mean_c": 23.6,
+      "lat": 25.58,
+      "lon": 91.89,
+      "name": "Shillong",
+      "state": "Meghalaya"
+    },
+    {
+      "hh_m": 0.4,
+      "id": "dibrugarh",
+      "imd_days": 3645,
+      "imd_mean_c": 24.3,
+      "lat": 27.47,
+      "lon": 94.91,
+      "name": "Dibrugarh",
+      "state": "Assam"
+    },
+    {
+      "hh_m": 0.1,
+      "id": "dong",
+      "imd_days": 3603,
+      "imd_mean_c": 24.3,
+      "lat": 28.17,
+      "lon": 97.02,
+      "name": "Dong / Tezu",
+      "state": "Arunachal Pradesh"
+    }
+  ],
+  "ist_meridian_deg": 82.5,
+  "policies": [
+    {
+      "desc": "One clock anchored at 82.5\u00b0E (Mirzapur/Prayagraj).",
+      "id": "ist",
+      "label": "Current Single IST (UTC+5:30)"
+    },
+    {
+      "desc": "CSIR-NPL-style single shift anchored at 90.0\u00b0E.",
+      "id": "utc6",
+      "label": "Shifted Single Clock (UTC+6:00)"
+    },
+    {
+      "desc": "West/Central stay +5:30; East of 89.5\u00b0E (NE India) moves to +6:30.",
+      "id": "two",
+      "label": "Two-Zone Split (+5:30 / +6:30)"
+    },
+    {
+      "desc": "Assam tea-garden clock applied nationwide (97.5\u00b0E anchor).",
+      "id": "chai",
+      "label": "Uniform Chai Bagaan (UTC+6:30)"
+    }
+  ],
+  "source": "Astronomical solar geometry + IMD 1\u00b0\u00d71\u00b0 daily tmax/tmin grids (2015\u20132024)",
+  "split_boundary_deg": 89.5
+}

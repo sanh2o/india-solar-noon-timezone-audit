@@ -1,0 +1,13 @@
+id,city,lon_deg,sunrise_jun21_ist,solar_noon_jun21_ist,sunset_jun21_ist,noon_offset_min_ist,annual_kwh_hh_ist,annual_kwh_hh_two
+dwarka,"Dwarka",68.97,6.18,12.93,19.67,55.6,226.0,226.0
+ahmedabad,"Ahmedabad",72.57,5.91,12.69,19.46,41.2,232.6,232.6
+mumbai,"Mumbai",72.88,6.03,12.67,19.31,39.9,230.8,230.8
+bengaluru,"Bengaluru",77.59,5.91,12.35,18.80,21.1,240.5,240.5
+delhi,"New Delhi",77.21,5.39,12.38,19.36,22.6,247.4,247.4
+chennai,"Chennai",80.27,5.72,12.17,18.62,10.4,249.8,249.8
+prayagraj,"Prayagraj (IST Meridian)",82.50,5.16,12.02,18.89,1.4,261.5,261.5
+kolkata,"Kolkata",88.36,4.87,11.63,18.39,-22.0,284.3,284.3
+guwahati,"Guwahati",91.74,4.52,11.41,18.30,-35.5,299.0,244.6
+shillong,"Shillong",91.89,4.53,11.40,18.27,-36.1,299.7,244.7
+dibrugarh,"Dibrugarh",94.91,4.26,11.20,18.14,-48.2,312.8,254.3
+dong,"Dong / Tezu",97.02,4.09,11.06,18.02,-56.6,322.0,261.2

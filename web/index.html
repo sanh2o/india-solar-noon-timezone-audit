@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>India’s Two-Hour Sun-Time Drift · Single IST vs. Two Zones</title>
+  <meta name="description" content="Twelve Indian longitudes from Dwarka (69°E) to Dong (97°E) joined with 2015–2024 IMD temperature grids: compare IST (+5:30), +6:00 shift, Two-Zone Split, and Chai Bagaan (+6:30) on sunrise alignment and lighting power.">
+  <meta property="og:title" content="India’s Two-Hour Sun-Time Drift · Single IST vs. Two Zones">
+  <meta property="og:image" content="og-card.png">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Astronomy · Longitude &amp; Time Zones · ANS</div>
+      <h1>Two hours of sun-time drift across one IST clock</h1>
+      <p class="lede">India spans 28° of longitude from Dwarka in Gujarat to Dong in Arunachal Pradesh—nearly two full solar hours—on a single clock anchored at 82.5°E. Compare IST against +6:00, a Two-Zone Split, and Chai Bagaan (+6:30).</p>
+    </section>
+
+    <div class="kpis" id="hero-kpis"></div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>June 21 daylight bar across 12 longitudes (IST clock hours)</h2>
+        <span class="note">Ochre bar = daylight · Vertical ticks = 06:30 wake &amp; 18:00 dusk reference</span>
+      </div>
+      <div id="chart-day"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Solar noon offset from 12:00 IST on equinox (minutes)</h2>
+        <span class="note">Negative = sun peaks before noon · Positive = sun peaks after noon</span>
+      </div>
+      <div id="chart-noon"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><h2>City longitude ledger</h2><a class="note" href="calculator.html">Compare 4 time-zone policies →</a></div>
+      <div class="tw"><table id="tbl-cities"></table></div>
+    </div>
+
+    <div class="callout">
+      <b>The hidden cost of early sunrise:</b> In June, the sun rises near <b>04:20 IST</b> in Dibrugarh and Dong—over two hours before most schools and offices open—and sets near <b>18:10 IST</b>, forcing extra evening lighting and cooling peaks while morning daylight goes unused.
+    </div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { COL, fmt, renderChrome, svg, text, scale, hover, clear } from './js/kit.js';
+    import { evaluateCityDay, westEastSpreadMin } from './js/model.js';
+
+    renderChrome({
+      brandMain: 'Solar Noon Drift',
+      brandSub: 'ANS',
+      repo: 'https://github.com/sanh2o/india-solar-noon-timezone-audit',
+      tabs: [['home', 'index.html', 'Cities'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'home',
+      footerHtml: '<span>Data: Astronomical solar geometry + IMD 2015–2024 temperature grids</span><span><a href="methods.html">Methods &amp; sources</a></span>',
+    });
+
+    const data = await (await fetch('./data/cities.json')).json();
+    const evals = data.cities.map((c) => ({ c, e: evaluateCityDay(c, { dayOfYear: 172, policyId: 'ist' }) }));
+    const eq = data.cities.map((c) => ({ c, e: evaluateCityDay(c, { dayOfYear: 81, policyId: 'ist' }) }));
+    const spread = westEastSpreadMin(data.cities, 172);
+    const fmtHM = (h) => {
+      const m = Math.round(((h % 24) + 24) % 24 * 60);
+      return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    };
+
+    const dong = evals.find((x) => x.c.id === 'dong').e;
+    const dwarka = evals.find((x) => x.c.id === 'dwarka').e;
+    document.getElementById('hero-kpis').innerHTML = `
+      <div class="kpi"><span class="k">West–East sunrise spread</span><b>${fmt.n(spread, 0)} min</b><span class="s">Dwarka → Dong (Jun 21)</span></div>
+      <div class="kpi"><span class="k">Earliest sunrise (Dong)</span><b>${fmtHM(dong.sunriseHr)}</b><span class="s">Sets at ${fmtHM(dong.sunsetHr)} IST</span></div>
+      <div class="kpi"><span class="k">Latest sunset (Dwarka)</span><b>${fmtHM(dwarka.sunsetHr)}</b><span class="s">Rises at ${fmtHM(dwarka.sunriseHr)} IST</span></div>
+      <div class="kpi"><span class="k">Longitude span</span><b>28.1°</b><span class="s">68.97°E → 97.02°E on one clock</span></div>
+    `;
+
+    // Daylight timeline SVG (03:00 to 22:00 IST)
+    const dh = clear(document.getElementById('chart-day'));
+    const W = 680, rowH = 26, L = 145, R = 20, H = data.cities.length * rowH + 28;
+    const ds = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, dh);
+    const sx = scale(3, 22, L, W - R);
+    [4, 6, 8, 12, 16, 18, 20].forEach((hr) => {
+      svg('line', { x1: sx(hr), x2: sx(hr), y1: 6, y2: H - 20, stroke: hr === 12 ? COL.ink2 : COL.line, 'stroke-dasharray': hr === 12 ? '3 3' : null }, ds);
+      text(ds, sx(hr), H - 6, `${String(hr).padStart(2, '0')}:00`, { 'text-anchor': 'middle', class: 'lbl' });
+    });
+    evals.forEach(({ c, e }, i) => {
+      const y = 8 + i * rowH;
+      text(ds, L - 8, y + 15, c.name.split(' (')[0], { 'text-anchor': 'end' });
+      const b = svg('rect', { x: sx(e.sunriseHr), y: y + 4, width: Math.max(2, sx(e.sunsetHr) - sx(e.sunriseHr)), height: 14, rx: 3, fill: c.lon >= 89.5 ? COL.terra : COL.ochre }, ds);
+      svg('circle', { cx: sx(e.solarNoonHr), cy: y + 11, r: 3, fill: COL.ink }, ds);
+      hover(b, `<b>${c.name} (${c.lon.toFixed(2)}°E)</b><br>Sunrise: ${fmtHM(e.sunriseHr)} · Noon: ${fmtHM(e.solarNoonHr)} · Sunset: ${fmtHM(e.sunsetHr)} IST`);
+    });
+
+    // Solar noon offset bars
+    const nh = clear(document.getElementById('chart-noon'));
+    const nH = eq.length * 24 + 14;
+    const ns = svg('svg', { viewBox: `0 0 ${W} ${nH}`, class: 'chart' }, nh);
+    const zx = 380, span = 180;
+    svg('line', { x1: zx, x2: zx, y1: 4, y2: nH - 10, stroke: COL.ink2 }, ns);
+    eq.forEach(({ c, e }, i) => {
+      const y = 6 + i * 24;
+      const off = Math.max(-75, Math.min(75, e.solarNoonOffsetMin));
+      const bx = off >= 0 ? zx : zx + (off / 75) * span;
+      const bw = Math.max(2, Math.abs(off / 75) * span);
+      text(ns, 145, y + 14, c.name.split(' (')[0], { 'text-anchor': 'end' });
+      svg('rect', { x: bx, y: y + 3, width: bw, height: 14, rx: 2, fill: off < 0 ? COL.terra : COL.teal }, ns);
+      text(ns, off >= 0 ? zx + bw + 6 : zx - bw - 6, y + 14, `${off >= 0 ? '+' : ''}${Math.round(e.solarNoonOffsetMin)}m`, { 'text-anchor': off >= 0 ? 'start' : 'end', class: 'lbl' });
+    });
+
+    document.getElementById('tbl-cities').innerHTML = `<thead><tr>
+      <th>City</th><th class="num">Lon (°E)</th><th class="num">Sunrise (Jun 21)</th><th class="num">Solar Noon</th><th class="num">Sunset</th><th class="num">IMD Mean °C</th>
+    </tr></thead><tbody>${evals.map(({ c, e }) => `<tr>
+      <td><a href="calculator.html?city=${c.id}"><b>${c.name}</b></a></td>
+      <td class="num">${c.lon.toFixed(2)}°</td>
+      <td class="num">${fmtHM(e.sunriseHr)}</td>
+      <td class="num">${fmtHM(e.solarNoonHr)}</td>
+      <td class="num">${fmtHM(e.sunsetHr)}</td>
+      <td class="num">${fmt.n(c.imd_mean_c, 1)}°C</td>
+    </tr>`).join('')}</tbody>`;
+  </script>
+</body>
+</html>
